@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Label Studio</title>
+  <title>WaltonCast Label Studio</title>
 
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
 
   <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#1e1b4b">
+  <meta name="theme-color" content="#0053e2">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Label Studio">
+  <meta name="apple-mobile-web-app-title" content="WaltonCast Label Studio">
   <link rel="icon" type="image/svg+xml" href="icon.svg">
-  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
 
   <style>
     @page {
@@ -27,12 +27,30 @@
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
     }
+    @font-face {
+      font-family: Figtree;
+      src: url("figtree.woff2") format("woff2");
+      font-weight: 300 900;
+      font-display: swap;
+    }
+    :root {
+      --ink: #001e60;
+      --royal: #0053e2;
+      --gold: #ffc220;
+      --line: #d4e0ef;
+    }
+    .toolbar {
+      width: 100%;
+      background: var(--royal);
+      padding: 14px max(16px, (100% - 540px) / 2);
+      margin-bottom: 18px;
+    }
+    .toolbar img { display: block; }
     body {
       margin: 0;
-      padding: 16px 12px;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at 50% 0%, #1e1b4b 0%, #0f172a 45%, #020617 100%);
-      color: #f8fafc;
+      padding-bottom: 16px;
+      background: #f2f7fe;
+      color: var(--ink);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
@@ -40,14 +58,15 @@
     }
 
     .no-print {
-      width: 100%;
+      width: calc(100% - 24px);
+      font-family: Figtree, Arial, sans-serif;
       max-width: 540px;
-      background: rgba(15, 23, 42, 0.9);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 18px;
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 14px;
       padding: 18px;
       margin-bottom: 20px;
-      box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.6);
+      box-shadow: 0 4px 12px #003c8310;
     }
 
     .panel-header {
@@ -56,20 +75,17 @@
       align-items: center;
       padding-bottom: 12px;
       margin-bottom: 16px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      border-bottom: 1px solid var(--line);
     }
     .title-group h1 {
       margin: 0;
       font-size: 19px;
       font-weight: 800;
-      background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 50%, #818cf8 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
     }
     .title-group p {
       margin: 2px 0 0 0;
       font-size: 11px;
-      color: #94a3b8;
+      color: #405879;
     }
     
     .badge-live {
@@ -80,29 +96,29 @@
       transition: all 0.25s ease;
     }
     .badge-l {
-      color: #f87171 !important;
+      color: #a11919 !important;
       background: rgba(239, 68, 68, 0.15) !important;
       border: 1px solid rgba(248, 113, 113, 0.35) !important;
     }
     .badge-m {
-      color: #fb923c !important;
+      color: #963a00 !important;
       background: rgba(249, 115, 22, 0.15) !important;
       border: 1px solid rgba(251, 146, 60, 0.35) !important;
     }
     .badge-q {
-      color: #facc15 !important;
+      color: #765200 !important;
       background: rgba(234, 179, 8, 0.15) !important;
       border: 1px solid rgba(250, 204, 21, 0.35) !important;
     }
     .badge-h {
-      color: #34d399 !important;
+      color: #08702c !important;
       background: rgba(16, 185, 129, 0.15) !important;
       border: 1px solid rgba(52, 211, 153, 0.35) !important;
     }
 
     .controls-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 12px;
       margin-bottom: 14px;
     }
@@ -117,7 +133,7 @@
     .field label {
       font-size: 11px;
       font-weight: 700;
-      color: #94a3b8;
+      color: #405879;
       text-transform: uppercase;
       letter-spacing: 0.8px;
     }
@@ -127,10 +143,10 @@
       padding: 8px 12px;
       font-size: 16px;
       font-weight: 600;
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      border: 1px solid var(--line);
       border-radius: 10px;
-      background: rgba(2, 6, 23, 0.7);
-      color: #f8fafc;
+      background: white;
+      color: var(--ink);
       outline: none;
       font-family: inherit;
     }
@@ -140,11 +156,11 @@
       line-height: 1.3;
     }
     .field input:focus, .field select:focus, .field textarea:focus {
-      border-color: #6366f1;
-      background: rgba(15, 23, 42, 0.95);
+      border-color: var(--royal);
+      background: white;
     }
     select option {
-      background: #0f172a;
+      background: var(--ink);
       color: #ffffff;
     }
 
@@ -154,14 +170,15 @@
       align-items: center;
     }
     .icon-field-row select {
+      min-width: 0;
       flex: 1;
     }
     .circle-toggle {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: #eaf2ff;
+      border: 1px solid var(--line);
       border-radius: 10px;
       height: 44px;
       padding: 0 10px;
@@ -172,24 +189,24 @@
     .circle-toggle input[type="checkbox"] {
       width: 17px;
       height: 17px;
-      accent-color: #6366f1;
+      accent-color: var(--royal);
       cursor: pointer;
       margin: 0;
     }
     .circle-toggle span {
       font-size: 11px;
       font-weight: 700;
-      color: #cbd5e1;
+      color: var(--ink);
       text-transform: uppercase;
       letter-spacing: 0.5px;
     }
 
     .custom-row {
       display: none;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 12px;
-      background: rgba(2, 6, 23, 0.4);
-      border: 1px dashed rgba(255, 255, 255, 0.15);
+      background: white;
+      border: 1px dashed var(--line);
       padding: 12px;
       border-radius: 12px;
       margin-bottom: 14px;
@@ -199,9 +216,10 @@
       display: flex;
       gap: 10px;
       padding-top: 12px;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      border-top: 1px solid var(--line);
     }
     button {
+      font-family: inherit;
       flex: 1;
       height: 46px;
       font-size: 15px;
@@ -218,15 +236,15 @@
       transform: scale(0.98);
     }
     .btn-secondary {
-      background: rgba(255, 255, 255, 0.08);
-      color: #cbd5e1;
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: var(--royal);
+      color: white;
     }
     .btn-primary {
-      background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
-      color: #ffffff;
-      box-shadow: 0 4px 16px rgba(79, 70, 229, 0.4);
+      background: var(--gold);
+      color: var(--ink);
+      border-radius: 32px;
     }
+    button:hover { filter: brightness(.96); }
 
     #labels-container {
       width: 100%;
@@ -252,14 +270,14 @@
     }
 
     @media (max-width: 480px) {
-      body { padding: 10px 8px; }
+      .panel-header { flex-wrap: wrap; gap: 8px; }
       .no-print { padding: 14px; }
       .custom-row { grid-template-columns: 1fr; }
     }
 
     @media print {
       body { background: #ffffff !important; padding: 0 !important; margin: 0 !important; }
-      .no-print { display: none !important; }
+      .toolbar, .no-print { display: none !important; }
       #labels-container { display: block !important; max-width: none !important; padding: 0 !important; margin: 0 !important; }
       .label-page {
         width: 2.84in !important;
@@ -281,6 +299,9 @@
   </style>
 </head>
 <body>
+  <header class="toolbar">
+    <img src="waltoncast.svg" width="190" height="46" alt="WaltonCast">
+  </header>
 
   <div class="no-print">
     <div class="panel-header">
