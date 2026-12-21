@@ -1,5 +1,5 @@
 // sw.js - WaltonLabel Service Worker
-const CACHE_NAME = 'waltonlabel-v3.1.15';
+const CACHE_NAME = 'waltonlabel-v3.1.16';
 
 const ASSETS = [
   './',
