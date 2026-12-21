@@ -1009,33 +1009,10 @@
     });
 
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', function() {
-        navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
-          .then(function(reg) {
-            reg.update();
-            reg.addEventListener('updatefound', function() {
-              var newWorker = reg.installing;
-              if (!newWorker) return;
-              newWorker.addEventListener('statechange', function() {
-                if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-                  window.location.reload();
-                }
-              });
-            });
-          })
-          .catch(function(err) {
-            console.warn('SW registration failed:', err);
-          });
-
-        var refreshing = false;
-        navigator.serviceWorker.addEventListener('controllerchange', function() {
-          if (!refreshing) {
-            refreshing = true;
-            window.location.reload();
-          }
-        });
-      });
+      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+        .catch(err => console.warn('SW registration failed:', err));
     }
   </script>
+  <script src="updates.js?v=3.1.11" data-version="3.1.11"></script>
 </body>
 </html>
