@@ -1,7 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="206" height="46" viewBox="0 0 206 46">
-  <title>WaltonLabel</title>
+  <title>WaltonLabel — Powered by NovixOps</title>
   <rect x="1" y="3" width="40" height="40" rx="11" fill="#002244"/>
   <g transform="translate(5 1)"><path d="M6 15L11 31L16 19L21 31L26 15" stroke="white" fill="none" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></g>
   <path d="M29 7H37V15Z" fill="#ffc220"/>
-  <text x="49" y="31" fill="white" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="24">WaltonLabel</text>
+<g fill="white" font-family="Arial,Helvetica,sans-serif">
+<text x="49" y="26" font-size="26" font-weight="bold" letter-spacing="-.85">Walton<tspan fill="#ffda62">Label</tspan></text>
+<text x="50" y="41" font-size="11.8" letter-spacing=".55">Powered by NovixOps</text>
+</g>
 </svg>
