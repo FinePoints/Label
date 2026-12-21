@@ -1,6 +1,6 @@
 {
-  "name": "WaltonCast Label Studio",
-  "short_name": "Label Studio",
+  "name": "WaltonLabel",
+  "short_name": "WaltonLabel",
   "description": "2.84\" x 1.95\" Direct Thermal Fulfillment Label Generator",
   "start_url": "./index.html",
   "display": "standalone",
@@ -15,7 +15,7 @@
       "purpose": "any"
     },
     {
-      "src": "waltoncast-maskable-512.png",
+      "src": "waltonlabel-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

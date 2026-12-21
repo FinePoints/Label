@@ -1,22 +1,22 @@
-// sw.js - Label Studio Service Worker
-const CACHE_NAME = 'label-studio-v3.1.9';
+// sw.js - WaltonLabel Service Worker
+const CACHE_NAME = 'waltonlabel-v3.1.11';
 
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './sw.js',
+  './updates.js',
   './icon.svg',
-  './waltoncast.svg',
+  './waltonlabel.svg',
   './figtree.woff2',
   './apple-touch-icon.png',
-  './waltoncast-maskable-512.png'
+  './waltonlabel-maskable-512.png'
 ];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(ASSETS);
+      return cache.addAll(ASSETS.map(path => new Request(new URL(path, self.registration.scope), {cache: 'reload'})));
     }).then(() => self.skipWaiting())
   );
 });
@@ -26,7 +26,7 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((keys) =>
       Promise.all(
         keys.map((key) => {
-          if (key !== CACHE_NAME) {
+          if (/^(waltonlabel|label-studio)-v\d+\.\d+\.\d+$/.test(key) && key !== CACHE_NAME) {
             return caches.delete(key);
           }
         })
@@ -50,34 +50,25 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  if (event.request.mode === 'navigate') {
-    event.respondWith(
-      fetch(event.request)
-        .then((networkResponse) => {
-          return caches.open(CACHE_NAME).then((cache) => {
-            cache.put(event.request, networkResponse.clone());
-            return networkResponse;
-          });
-        })
-        .catch(() => caches.match(event.request))
-    );
-    return;
-  }
+  const url = new URL(event.request.url);
+  if (event.request.method !== 'GET' || !url.href.startsWith(self.registration.scope)) return;
 
-  event.respondWith(
-    caches.match(event.request).then((cachedResponse) => {
-      const fetchPromise = fetch(event.request)
-        .then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200) {
-            caches.open(CACHE_NAME).then((cache) => {
-              cache.put(event.request, networkResponse.clone());
-            });
-          }
-          return networkResponse;
-        })
-        .catch(() => cachedResponse);
-
-      return cachedResponse || fetchPromise;
-    })
-  );
+  // Version probes must never report an offline copy as current.
+  if (url.searchParams.has('nocache')) return;
+  const key = event.request.mode === 'navigate' ? './index.html' : url.pathname;
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    try {
+      const response = await fetch(event.request, {cache: 'no-store'});
+      if (response.ok && !response.redirected) {
+        await cache.put(key, response.clone()).catch(() => {});
+      }
+      if (response.ok) return response;
+      return (await cache.match(key)) || response;
+    } catch (error) {
+      const fallback = await cache.match(key);
+      if (fallback) return fallback;
+      throw error;
+    }
+  })());
 });

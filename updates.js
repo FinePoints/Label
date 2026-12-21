@@ -1,0 +1,149 @@
+(() => {
+  const current = document.currentScript.dataset.version;
+  const hour = 3600000;
+  const style = document.createElement('style');
+  style.textContent = `
+    .toolbar{position:relative}
+    body button.nc-info.btn-primary{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:44px;height:44px;padding:0;border:0;background:transparent;color:white;box-shadow:none;display:grid;place-items:center}
+    button.nc-info span{border:2px solid;border-radius:50%;font:bold 17px/19px Georgia;width:23px;height:23px;box-sizing:border-box}
+    button.nc-info:hover span,button.nc-info:focus-visible span{color:#ffc220}
+    @media(max-width:410px){
+      .toolbar{padding-inline:6px 50px;box-sizing:border-box}
+    }
+    #ncAbout{box-sizing:border-box;width:min(92vw,406px);border:0;border-radius:14px;padding:0;color:#002244;background:white;box-shadow:0 12px 50px #001a3366;font:15px/1.45 Arial,sans-serif;text-align:left;margin:auto}
+    #ncAbout::backdrop{background:#00224499}
+    #ncAbout h2{margin:0;background:#0053e2;color:white;padding:16px 20px;font-size:20px}
+    #ncAbout section{padding:20px}
+    #ncAbout p{margin:0 0 15px}
+    #ncAbout small{display:block;color:#50647a;margin:14px 0}
+    #ncAbout output{display:block;padding:12px;background:#eff6fc;border-radius:8px;margin:12px 0}
+    #ncAbout button,#ncNotice{width:100%;margin:4px 0;padding:12px;border:0;border-radius:8px;background:#0053e2;color:white;font:bold 15px Arial;cursor:pointer;justify-content:center}
+    #ncAbout #ncClose{background:white;color:#005aa6;border:1px solid #aecce8}
+    #ncAbout #ncApply,#ncNotice{background:#ffc220;color:#002244}
+    #ncNotice{position:fixed;bottom:max(16px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:max-content;max-width:92vw;box-shadow:0 3px 16px #00224444;z-index:9999}
+    @media print { #ncAbout,#ncNotice {display:none!important} }
+    #ncAbout [hidden],#ncNotice[hidden]{display:none!important}
+  `;
+  document.head.append(style);
+  const dialog = document.createElement('dialog');
+  dialog.id = 'ncAbout';
+  dialog.setAttribute('aria-labelledby','ncTitle');
+  dialog.innerHTML = `<h2 id="ncTitle">About WaltonLabel</h2><section>
+    <p>Running version <b></b></p>
+    <output role="status">Waiting to check for updates.</output>
+    <button type="button" id="ncCheck">Check for Updates</button>
+    <button type="button" id="ncApply" hidden>Reload to Update</button>
+    <small>Checks automatically on opening and hourly while active. Android manages installed app icons separately.</small>
+    <button type="button" id="ncClose">Close</button>
+  </section>`;
+  dialog.querySelector('b').textContent = 'v' + current;
+  const status = dialog.querySelector('output');
+  const manual = dialog.querySelector('#ncCheck');
+  const apply = dialog.querySelector('#ncApply');
+  const notice = document.createElement('button');
+  notice.id = 'ncNotice';
+  notice.hidden = true;
+  notice.type = 'button';
+  notice.setAttribute('aria-live','polite');
+  document.body.append(dialog,notice);
+  function show() {
+    notice.hidden = true;
+    dialog.showModal();
+  }
+  notice.onclick = show;
+  dialog.querySelector('#ncClose').onclick = () => dialog.close();
+  dialog.addEventListener('keydown',e=>e.stopPropagation());
+  for (const bar of document.querySelectorAll('.toolbar')) {
+    const info = document.createElement('button');
+    info.type = 'button';
+    info.className = 'nc-info btn-primary';
+    info.title = 'About WaltonLabel';
+    info.setAttribute('aria-label',info.title);
+    info.setAttribute('aria-haspopup','dialog');
+    info.innerHTML = '<span aria-hidden="true">i</span>';
+    info.onclick = show;
+    bar.append(info);
+  }
+  let last = 0, pending = '';
+  function newer(version) {
+    const parts = current.split('.').map(Number);
+    for (const [i,n] of version.split('.').map(Number).entries()) {
+      if (n !== parts[i]) return n > parts[i];
+    }
+    return false;
+  }
+  // An update is complete only when the loaded page reports the requested version.
+  const launch = new URL(location.href);
+  const target = launch.searchParams.get('v');
+  if (launch.searchParams.has('wlRefresh') || /^\d+\.\d+\.\d+$/.test(target || '')) {
+    launch.searchParams.delete('wlRefresh');
+    launch.searchParams.delete('v');
+    try { history.replaceState(history.state,'',launch.href); } catch {}
+    if (target && /^\d+\.\d+\.\d+$/.test(target) && newer(target)) {
+      pending = target;
+      status.textContent = 'The update did not finish. Still running v' + current + '. Check again when connected.';
+      notice.textContent = 'Update incomplete · Review';
+      notice.hidden = false;
+      apply.hidden = false;
+      apply.textContent = 'Retry Update';
+    } else if (target === current) {
+      status.textContent = 'Updated to v' + current + '.';
+    }
+  }
+  async function check(force = false) {
+    if (manual.disabled || (!force && (document.hidden || Date.now()-last < hour))) return;
+    last = Date.now();
+    manual.disabled = true;
+    apply.disabled = true;
+    status.textContent = 'Checking for updates…';
+    const controller = new AbortController();
+    const timer = setTimeout(()=>controller.abort(),12000);
+    try {
+      if (!navigator.onLine) throw Error();
+      // Skip the offline cache and omit query parameters.
+      const url = new URL('index.html',location.href);
+      url.searchParams.set('nocache',Date.now());
+      const res = await fetch(url,{cache:'no-store',signal:controller.signal});
+      if (!res.ok || res.redirected) throw Error();
+      const html = await res.text();
+      const version = (/data-version=["'](\d+\.\d+\.\d+)["']/.exec(html) ||
+        /const APP_VERSION\s*=\s*["'](\d+\.\d+\.\d+)["']/.exec(html))?.[1];
+      if (!version) throw Error();
+      if (newer(version)) {
+        status.textContent = (apply.textContent === 'Retry Update' ? 'Still running v' + current + '. ' : '') + 'Version ' + version + ' is available. Print your labels before reloading.';
+        if (pending !== version && !dialog.open) notice.hidden = false;
+        if (pending !== version) notice.textContent = 'Update available · v' + version;
+        pending = version;
+      } else {
+        pending = '';
+        apply.textContent = 'Reload to Update';
+        notice.hidden = true;
+        status.textContent = (version === current ? 'You’re up to date.' : 'This device is ahead of the published version.') +
+          ' Checked at ' + new Date().toLocaleTimeString();
+      }
+      apply.hidden = !pending;
+      navigator.serviceWorker?.getRegistration().then(reg=>reg?.update()).catch(()=>{});
+    } catch {
+      status.textContent = (navigator.onLine ? 'Couldn’t reach the update server.' : 'You’re offline.') + ' Try again when connected.';
+      last = 0;
+    } finally {
+      clearTimeout(timer);
+      manual.disabled = false;
+      apply.disabled = !navigator.onLine;
+    }
+  }
+  manual.onclick = () => check(true);
+  apply.onclick = () => {
+    if (!pending) return;
+    if (!navigator.onLine) return check(true);
+    if (!confirm('Reload WaltonLabel now? This will reset your label fields.')) return;
+    const url = new URL(location.href);
+    url.searchParams.set('v',pending);
+    url.searchParams.set('wlRefresh',Date.now().toString());
+    location.replace(url.href);
+  };
+  document.addEventListener('visibilitychange',()=>check());
+  window.addEventListener('online',()=>check(true));
+  setInterval(()=>check(),hour);
+  if (!pending) check();
+})();
