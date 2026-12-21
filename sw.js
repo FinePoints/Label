@@ -1,5 +1,5 @@
 // sw.js - WaltonLabel Service Worker
-const CACHE_NAME = 'waltonlabel-v3.1.11';
+const CACHE_NAME = 'waltonlabel-v3.1.12';
 
 const ASSETS = [
   './',
@@ -10,7 +10,12 @@ const ASSETS = [
   './waltonlabel.svg',
   './figtree.woff2',
   './apple-touch-icon.png',
-  './waltonlabel-maskable-512.png'
+  './favicon-16x16.png',
+  './favicon-32x32.png',
+  './android-chrome-192x192.png',
+  './android-chrome-512x512.png',
+  './waltonlabel-maskable-192.png',
+  './waltonlabel-maskable-512.png',
 ];
 
 self.addEventListener('install', (event) => {
