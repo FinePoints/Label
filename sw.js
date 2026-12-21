@@ -1,5 +1,5 @@
-// sw.js - Label Studio Service Worker
-const CACHE_NAME = 'label-studio-v3.1.9';
+// sw.js - WaltonLabel Service Worker
+const CACHE_NAME = 'waltonlabel-v3.1.10';
 
 const ASSETS = [
   './',
@@ -7,10 +7,10 @@ const ASSETS = [
   './manifest.json',
   './sw.js',
   './icon.svg',
-  './waltoncast.svg',
+  './waltonlabel.svg',
   './figtree.woff2',
   './apple-touch-icon.png',
-  './waltoncast-maskable-512.png'
+  './waltonlabel-maskable-512.png'
 ];
 
 self.addEventListener('install', (event) => {
