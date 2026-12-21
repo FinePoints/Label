@@ -1,12 +1,16 @@
 // sw.js - Label Studio Service Worker
-const CACHE_NAME = 'label-studio-v3.1.8';
+const CACHE_NAME = 'label-studio-v3.1.9';
 
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './sw.js',
-  './icon.svg'
+  './icon.svg',
+  './waltoncast.svg',
+  './figtree.woff2',
+  './apple-touch-icon.png',
+  './waltoncast-maskable-512.png'
 ];
 
 self.addEventListener('install', (event) => {
