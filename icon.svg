@@ -1,4 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="1 3 40 40"><title>WaltonLabel</title>
-<rect x="1" y="3" width="40" height="40" rx="11" fill="#002244"/>
-<path d="M6 15L11 31L16 19L21 31L26 15" stroke="white" fill="none" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M30.5 18H34L37 21V28H30.5Z" stroke="#ffc220" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="1 3 40 40">
+  <title>WaltonLabel</title>
+  <rect x="1" y="3" width="40" height="40" rx="11" fill="#002244"/>
+  <g transform="translate(5 1)"><path d="M6 15L11 31L16 19L21 31L26 15" stroke="white" fill="none" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <path d="M29 7H37V15Z" fill="#ffc220"/>
+</svg>
