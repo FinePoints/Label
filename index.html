@@ -9,16 +9,16 @@
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
 
-  <link rel="manifest" href="manifest.json?v=3.1.19">
+  <link rel="manifest" href="manifest.json?v=3.1.20">
   <meta name="theme-color" content="#0053e2">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="WaltonLabel">
-  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png?v=3.1.19">
-  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png?v=3.1.19">
-  <link rel="icon" type="image/svg+xml" href="icon.svg?v=3.1.19">
-  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3.1.19">
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png?v=3.1.20">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png?v=3.1.20">
+  <link rel="icon" type="image/svg+xml" href="icon.svg?v=3.1.20">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3.1.20">
 
   <style>
     @page {
@@ -301,7 +301,7 @@
 </head>
 <body>
   <header class="toolbar">
-    <img src="waltonlabel.svg?v=3.1.19" width="206" height="46" alt="WaltonLabel">
+    <img src="waltonlabel.svg?v=3.1.20" width="206" height="46" alt="WaltonLabel">
   </header>
 
   <div class="no-print">
@@ -995,7 +995,7 @@
           if (railWrap) {
             var railQrUrl = qrUrl.replace('margin=0', 'qzone=4');
             var railLeft = hasNumber ?
-              '<text x="418" y="292.5" font-size="' + Math.min(100, 210 / String(num).length) + '">' + num + '</text>' :
+              '<text x="418" y="292.5" font-size="' + Math.min(railTitleSize, 210 / String(num).length) + '">' + num + '</text>' :
               '<g transform="translate(418 292.5)">' + leftSvg + '</g>';
             htmlBuffer += '<div class="label-page"><svg viewBox="0 0 852 585">' +
               '<g font-family="system-ui, sans-serif" font-weight="700" text-anchor="middle" dominant-baseline="central">' +
@@ -1047,6 +1047,6 @@
         .catch(err => console.warn('SW registration failed:', err));
     }
   </script>
-  <script src="updates.js?v=3.1.19" data-version="3.1.19"></script>
+  <script src="updates.js?v=3.1.20" data-version="3.1.20"></script>
 </body>
 </html>
