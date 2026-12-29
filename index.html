@@ -9,16 +9,16 @@
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
 
-  <link rel="manifest" href="manifest.json?v=3.1.17">
+  <link rel="manifest" href="manifest.json?v=3.1.18">
   <meta name="theme-color" content="#0053e2">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="WaltonLabel">
-  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png?v=3.1.17">
-  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png?v=3.1.17">
-  <link rel="icon" type="image/svg+xml" href="icon.svg?v=3.1.17">
-  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3.1.17">
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png?v=3.1.18">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png?v=3.1.18">
+  <link rel="icon" type="image/svg+xml" href="icon.svg?v=3.1.18">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3.1.18">
 
   <style>
     @page {
@@ -301,7 +301,7 @@
 </head>
 <body>
   <header class="toolbar">
-    <img src="waltonlabel.svg?v=3.1.17" width="206" height="46" alt="WaltonLabel">
+    <img src="waltonlabel.svg?v=3.1.18" width="206" height="46" alt="WaltonLabel">
   </header>
 
   <div class="no-print">
@@ -336,6 +336,9 @@
       <div class="field col-span-2" id="railWrapField" style="display:none">
         <label for="railWrapText">Rail label text</label>
         <input id="railWrapText" maxlength="80" placeholder="Enter label text" oninput="window.buildLabels()">
+        <label for="railWrapQr">QR code text or link (optional)</label>
+        <input id="railWrapQr" placeholder="Enter the value to scan" oninput="window.buildLabels()">
+        <small>Use a short value for easier scanning on the narrow rail. QR generation requires internet access.</small>
         <small>Printed along the middle of the label in a ⅝″ strip, with blank sides for wrapping.</small>
       </div>
 
@@ -837,15 +840,23 @@
 
         if (mode === 'rail_wrap') {
           var text = document.getElementById('railWrapText').value.trim();
+          var qrValue = document.getElementById('railWrapQr').value.trim();
+          var qrSize = 180;
+          var textSpace = qrValue ? 586 : 852;
           var measure = document.createElement('canvas').getContext('2d');
           measure.font = '800 125px system-ui, sans-serif';
-          var fontSize = Math.min(125, Math.floor(125 * 792 / Math.max(1, measure.measureText(text).width)));
+          var fontSize = Math.min(125, Math.floor(125 * (textSpace - 60) / Math.max(1, measure.measureText(text).width)));
           var safeText = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+          var qrX = text ? 646 : (852 - qrSize) / 2;
+          var qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=360x360&amp;qzone=4&amp;ecc=M&amp;data=' +
+            encodeURIComponent(qrValue);
+          var qr = qrValue ? '<image href="' + qrUrl + '" x="' + qrX + '" y="3.75" width="' +
+            qrSize + '" height="' + qrSize + '"/>' : '';
           var label = '<div class="label-page"><svg viewBox="0 0 852 585">' +
             '<svg x="0" y="198.75" width="852" height="187.5" overflow="hidden">' +
-            '<text x="426" y="93.75" text-anchor="middle" dominant-baseline="central" ' +
+            '<text x="' + (qrValue ? 329 : 426) + '" y="93.75" text-anchor="middle" dominant-baseline="central" ' +
             'font-family="system-ui, sans-serif" font-weight="800" font-size="' + fontSize + '">' +
-            safeText + '</text></svg></svg></div>';
+            safeText + '</text>' + qr + '</svg></svg></div>';
           container.innerHTML = label.repeat(count);
           return;
         }
@@ -1039,6 +1050,6 @@
         .catch(err => console.warn('SW registration failed:', err));
     }
   </script>
-  <script src="updates.js?v=3.1.17" data-version="3.1.17"></script>
+  <script src="updates.js?v=3.1.18" data-version="3.1.18"></script>
 </body>
 </html>
