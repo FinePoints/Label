@@ -9,16 +9,16 @@
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
 
-  <link rel="manifest" href="manifest.json?v=3.1.25">
+  <link rel="manifest" href="manifest.json?v=3.1.26">
   <meta name="theme-color" content="#0053e2">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="WaltonLabel">
-  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png?v=3.1.25">
-  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png?v=3.1.25">
-  <link rel="icon" type="image/svg+xml" href="icon.svg?v=3.1.25">
-  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3.1.25">
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png?v=3.1.26">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png?v=3.1.26">
+  <link rel="icon" type="image/svg+xml" href="icon.svg?v=3.1.26">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3.1.26">
 
   <style>
     @page {
@@ -301,7 +301,7 @@
 </head>
 <body>
   <header class="toolbar">
-    <img src="waltonlabel.svg?v=3.1.25" width="206" height="46" alt="WaltonLabel">
+    <img src="waltonlabel.svg?v=3.1.26" width="206" height="46" alt="WaltonLabel">
   </header>
 
   <div class="no-print">
@@ -1003,16 +1003,25 @@
           if (railWrap) {
             var railQrUrl = qrUrl.replace('margin=0', 'qzone=4');
             var railQrSize = 216;
-            // Keep one- and two-digit labels the same size and leave clearance beside the QR code.
-            measure.font = '700 ' + railTitleSize + 'px system-ui, sans-serif';
-            var numberWidth = Math.max(measure.measureText('88').width, measure.measureText(String(num)).width);
-            var railNumberSize = railTitleSize * Math.min(1, 108 / numberWidth);
-            var railLeft = hasNumber ?
-              '<text x="' + (364 + railShift) + '" y="292.5" text-anchor="start" font-size="' + railNumberSize + '">' + num + '</text>' :
-              '<g transform="translate(' + (418 + railShift) + ' 292.5)">' + leftSvg + '</g>';
+            var railText = safeTitle;
+            var railTextX = 177 + railShift / 2;
+            var railTextAnchor = 'middle';
+            var railTextSize = railTitleSize;
+            var railLeft = '';
+            if (hasNumber) {
+              railText += ' ' + num;
+              railTextX = 14;
+              railTextAnchor = 'start';
+              measure.font = '700 ' + railTitleSize + 'px system-ui, sans-serif';
+              var lineWidth = Math.max(measure.measureText(title + ' 88').width,
+                measure.measureText(title + ' ' + num).width);
+              railTextSize *= Math.min(1, (456 + railShift) / lineWidth);
+            } else if (leftSvg) {
+              railLeft = '<g transform="translate(' + (418 + railShift) + ' 292.5)">' + leftSvg + '</g>';
+            }
             htmlBuffer += '<div class="label-page"><svg viewBox="0 0 852 585">' +
               '<g font-family="system-ui, sans-serif" font-weight="700" text-anchor="middle" dominant-baseline="central">' +
-              '<text x="' + (177 + railShift / 2) + '" y="292.5" font-size="' + railTitleSize + '">' + safeTitle + '</text>' +
+              '<text x="' + railTextX + '" y="292.5" text-anchor="' + railTextAnchor + '" font-size="' + railTextSize + '">' + railText + '</text>' +
               railLeft +
               '<image href="' + railQrUrl + '" x="' + (484 + railShift) + '" y="' + ((585 - railQrSize) / 2) + '" width="' + railQrSize + '" height="' + railQrSize + '"/>' +
               '<g transform="translate(766 292.5)">' + rightSvg + '</g>' +
@@ -1060,6 +1069,6 @@
         .catch(err => console.warn('SW registration failed:', err));
     }
   </script>
-  <script src="updates.js?v=3.1.25" data-version="3.1.25"></script>
+  <script src="updates.js?v=3.1.26" data-version="3.1.26"></script>
 </body>
 </html>
