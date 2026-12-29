@@ -9,16 +9,16 @@
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
 
-  <link rel="manifest" href="manifest.json?v=3.1.20">
+  <link rel="manifest" href="manifest.json?v=3.1.21">
   <meta name="theme-color" content="#0053e2">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="WaltonLabel">
-  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png?v=3.1.20">
-  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png?v=3.1.20">
-  <link rel="icon" type="image/svg+xml" href="icon.svg?v=3.1.20">
-  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3.1.20">
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png?v=3.1.21">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png?v=3.1.21">
+  <link rel="icon" type="image/svg+xml" href="icon.svg?v=3.1.21">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3.1.21">
 
   <style>
     @page {
@@ -301,7 +301,7 @@
 </head>
 <body>
   <header class="toolbar">
-    <img src="waltonlabel.svg?v=3.1.20" width="206" height="46" alt="WaltonLabel">
+    <img src="waltonlabel.svg?v=3.1.21" width="206" height="46" alt="WaltonLabel">
   </header>
 
   <div class="no-print">
@@ -976,11 +976,13 @@
 
         var railWrap = document.getElementById('railWrap').checked;
         var safeTitle = title.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        var reclaimBadgeSpace = isCustom && iconKey === 'none';
+        var railShift = reclaimBadgeSpace ? 140 : 0;
         var railTitleSize = Math.min(fontSize, 110);
         if (railWrap) {
           var measure = document.createElement('canvas').getContext('2d');
           measure.font = '700 ' + railTitleSize + 'px system-ui, sans-serif';
-          railTitleSize *= Math.min(1, 326 / Math.max(1, measure.measureText(title).width));
+          railTitleSize *= Math.min(1, (326 + railShift) / Math.max(1, measure.measureText(title).width));
         }
 
         var rightSvg = renderIcon(iconKey, badgeCircle);
@@ -995,13 +997,13 @@
           if (railWrap) {
             var railQrUrl = qrUrl.replace('margin=0', 'qzone=4');
             var railLeft = hasNumber ?
-              '<text x="418" y="292.5" font-size="' + Math.min(railTitleSize, 210 / String(num).length) + '">' + num + '</text>' :
-              '<g transform="translate(418 292.5)">' + leftSvg + '</g>';
+              '<text x="' + (418 + railShift) + '" y="292.5" font-size="' + Math.min(railTitleSize, 210 / String(num).length) + '">' + num + '</text>' :
+              '<g transform="translate(' + (418 + railShift) + ' 292.5)">' + leftSvg + '</g>';
             htmlBuffer += '<div class="label-page"><svg viewBox="0 0 852 585">' +
               '<g font-family="system-ui, sans-serif" font-weight="700" text-anchor="middle" dominant-baseline="central">' +
-              '<text x="177" y="292.5" font-size="' + railTitleSize + '">' + safeTitle + '</text>' +
+              '<text x="' + (177 + railShift / 2) + '" y="292.5" font-size="' + railTitleSize + '">' + safeTitle + '</text>' +
               railLeft +
-              '<image href="' + railQrUrl + '" x="502" y="202.5" width="180" height="180"/>' +
+              '<image href="' + railQrUrl + '" x="' + (502 + railShift) + '" y="202.5" width="180" height="180"/>' +
               '<g transform="translate(766 292.5)">' + rightSvg + '</g>' +
               '</g></svg></div>';
             continue;
@@ -1047,6 +1049,6 @@
         .catch(err => console.warn('SW registration failed:', err));
     }
   </script>
-  <script src="updates.js?v=3.1.20" data-version="3.1.20"></script>
+  <script src="updates.js?v=3.1.21" data-version="3.1.21"></script>
 </body>
 </html>
