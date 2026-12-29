@@ -9,16 +9,16 @@
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
 
-  <link rel="manifest" href="manifest.json?v=3.1.29">
+  <link rel="manifest" href="manifest.json?v=3.1.30">
   <meta name="theme-color" content="#0053e2">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="WaltonLabel">
-  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png?v=3.1.29">
-  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png?v=3.1.29">
-  <link rel="icon" type="image/svg+xml" href="icon.svg?v=3.1.29">
-  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3.1.29">
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png?v=3.1.30">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png?v=3.1.30">
+  <link rel="icon" type="image/svg+xml" href="icon.svg?v=3.1.30">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3.1.30">
 
   <style>
     @page {
@@ -301,7 +301,7 @@
 </head>
 <body>
   <header class="toolbar">
-    <img src="waltonlabel.svg?v=3.1.29" width="206" height="46" alt="WaltonLabel">
+    <img src="waltonlabel.svg?v=3.1.30" width="206" height="46" alt="WaltonLabel">
   </header>
 
   <div class="no-print">
@@ -425,8 +425,8 @@
           <label for="customIcon">Badge Icon</label>
           <div class="icon-field-row">
             <select id="customIcon" onchange="window.buildLabels()">
-              <option value="none">(None)</option>
-              <option value="bag_spark" selected>T-Bag (Spark)</option>
+              <option value="none" selected>(None)</option>
+              <option value="bag_spark">T-Bag (Spark)</option>
               <option value="tbag_question">T-Bag (?)</option>
               <option value="chilled">Chilled (Thermometer)</option>
               <option value="frozen">Frozen (Snowflake)</option>
@@ -970,7 +970,7 @@
           var customSize = customFontSizeInp ? parseInt(customFontSizeInp.value, 10) : 128;
           if (isNaN(customSize) || customSize < 10) customSize = 128;
 
-          iconKey = customIconInp ? customIconInp.value : 'bag_spark';
+          iconKey = customIconInp ? customIconInp.value : 'none';
           rawIconKey = (start === 0 && customRawIconInp) ? customRawIconInp.value : 'none';
 
           badgeCircle = badgeCheck ? badgeCheck.checked : true;
@@ -1074,6 +1074,6 @@
         .catch(err => console.warn('SW registration failed:', err));
     }
   </script>
-  <script src="updates.js?v=3.1.29" data-version="3.1.29"></script>
+  <script src="updates.js?v=3.1.30" data-version="3.1.30"></script>
 </body>
 </html>
