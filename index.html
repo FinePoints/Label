@@ -9,16 +9,16 @@
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
 
-  <link rel="manifest" href="manifest.json?v=3.1.27">
+  <link rel="manifest" href="manifest.json?v=3.1.28">
   <meta name="theme-color" content="#0053e2">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="WaltonLabel">
-  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png?v=3.1.27">
-  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png?v=3.1.27">
-  <link rel="icon" type="image/svg+xml" href="icon.svg?v=3.1.27">
-  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3.1.27">
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png?v=3.1.28">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png?v=3.1.28">
+  <link rel="icon" type="image/svg+xml" href="icon.svg?v=3.1.28">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3.1.28">
 
   <style>
     @page {
@@ -301,7 +301,7 @@
 </head>
 <body>
   <header class="toolbar">
-    <img src="waltonlabel.svg?v=3.1.27" width="206" height="46" alt="WaltonLabel">
+    <img src="waltonlabel.svg?v=3.1.28" width="206" height="46" alt="WaltonLabel">
   </header>
 
   <div class="no-print">
@@ -990,15 +990,17 @@
           var measure = document.createElement('canvas').getContext('2d');
           var railQrSize = 216;
           var iconSlot = 144;
-          var gap = 16;
-          var leftSlot = leftSvg ? iconSlot : 0;
-          var rightSlot = rightSvg ? iconSlot : 0;
-          var availableWidth = 852 - 2 * gap - leftSlot - rightSlot - railQrSize - gap;
+          // The long axis of the printed label runs vertically on the rail.
+          var edge = 24;
+          var qrX = 852 - edge - railQrSize - (rightSvg ? iconSlot : 0);
+          var textEnd = qrX - (leftSvg ? iconSlot : 0);
+          var minGap = 32;
+          var availableWidth = textEnd - edge - (hasNumber ? 2 : 1) * minGap;
           var railTitleSize = Math.min(fontSize, 110);
-          // Reserve two digits so single and double digits share a font size.
           measure.font = '700 ' + railTitleSize + 'px system-ui, sans-serif';
-          var sample = hasNumber ? title + ' 88' : title;
-          railTitleSize *= Math.min(1, availableWidth / Math.max(1, measure.measureText(sample).width));
+          var titleBounds = measure.measureText(title);
+          var titleWidth = titleBounds.actualBoundingBoxLeft + titleBounds.actualBoundingBoxRight;
+          var twoDigits = measure.measureText('88').width;
         }
 
         for (var i = 0; i < count; i++) {
@@ -1008,22 +1010,23 @@
           var qrUrl = "https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=0&ecc=" + ecc + "&data=" + encodeURIComponent(qrDataText);
           if (railWrap) {
             var railQrUrl = qrUrl.replace('margin=0', 'qzone=4');
-            var suffix = hasNumber ? ' ' + num : '';
-            measure.font = '700 ' + railTitleSize + 'px system-ui, sans-serif';
-            var bounds = measure.measureText(title + suffix);
-            var inkWidth = bounds.actualBoundingBoxLeft + bounds.actualBoundingBoxRight;
-            var scale = Math.min(1, availableWidth / Math.max(1, inkWidth));
-            // Center the visible line and QR together, allowing space only for selected icons.
-            var groupWidth = inkWidth * scale + gap + leftSlot + railQrSize + rightSlot;
-            var groupX = (852 - groupWidth) / 2;
-            var textX = groupX + bounds.actualBoundingBoxLeft * scale;
-            var textY = 292.5 + (bounds.actualBoundingBoxAscent - bounds.actualBoundingBoxDescent) * scale / 2;
-            var qrX = groupX + inkWidth * scale + gap + leftSlot;
+            var digits = measure.measureText(hasNumber ? String(num) : '');
+            var digitWidth = digits.actualBoundingBoxLeft + digits.actualBoundingBoxRight;
+            var reservedWidth = hasNumber ? Math.max(twoDigits, digitWidth) : 0;
+            var scale = Math.min(1, availableWidth / Math.max(1, titleWidth + reservedWidth));
+            var textX = edge + titleBounds.actualBoundingBoxLeft * scale;
+            var ascent = Math.max(titleBounds.actualBoundingBoxAscent, digits.actualBoundingBoxAscent);
+            var descent = Math.max(titleBounds.actualBoundingBoxDescent, digits.actualBoundingBoxDescent);
+            var textY = 292.5 + (ascent - descent) * scale / 2;
+            // Split the spare length evenly around the number, sharing the title's baseline.
+            var numberX = (edge + titleWidth * scale + textEnd - digitWidth * scale) / 2 +
+              digits.actualBoundingBoxLeft * scale;
+            var numberSpan = hasNumber ? '<tspan x="' + numberX + '">' + num + '</tspan>' : '';
             var railLeft = leftSvg ? '<g transform="translate(' + (qrX - iconSlot / 2) + ' 292.5)">' + leftSvg + '</g>' : '';
             var railRight = rightSvg ? '<g transform="translate(' + (qrX + railQrSize + iconSlot / 2) + ' 292.5)">' + rightSvg + '</g>' : '';
             htmlBuffer += '<div class="label-page"><svg viewBox="0 0 852 585">' +
               '<g font-family="system-ui, sans-serif" font-weight="700" text-anchor="middle" dominant-baseline="central">' +
-              '<text x="' + textX + '" y="' + textY + '" text-anchor="start" dominant-baseline="alphabetic" font-size="' + (railTitleSize * scale) + '">' + safeTitle + suffix + '</text>' +
+              '<text x="' + textX + '" y="' + textY + '" text-anchor="start" dominant-baseline="alphabetic" font-size="' + (railTitleSize * scale) + '">' + safeTitle + ' ' + numberSpan + '</text>' +
               railLeft +
               '<image href="' + railQrUrl + '" x="' + qrX + '" y="' + ((585 - railQrSize) / 2) + '" width="' + railQrSize + '" height="' + railQrSize + '"/>' +
               railRight +
@@ -1071,6 +1074,6 @@
         .catch(err => console.warn('SW registration failed:', err));
     }
   </script>
-  <script src="updates.js?v=3.1.27" data-version="3.1.27"></script>
+  <script src="updates.js?v=3.1.28" data-version="3.1.28"></script>
 </body>
 </html>
