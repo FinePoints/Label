@@ -9,16 +9,16 @@
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
 
-  <link rel="manifest" href="manifest.json?v=3.1.22">
+  <link rel="manifest" href="manifest.json?v=3.1.23">
   <meta name="theme-color" content="#0053e2">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="WaltonLabel">
-  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png?v=3.1.22">
-  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png?v=3.1.22">
-  <link rel="icon" type="image/svg+xml" href="icon.svg?v=3.1.22">
-  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3.1.22">
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png?v=3.1.23">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png?v=3.1.23">
+  <link rel="icon" type="image/svg+xml" href="icon.svg?v=3.1.23">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3.1.23">
 
   <style>
     @page {
@@ -301,7 +301,7 @@
 </head>
 <body>
   <header class="toolbar">
-    <img src="waltonlabel.svg?v=3.1.22" width="206" height="46" alt="WaltonLabel">
+    <img src="waltonlabel.svg?v=3.1.23" width="206" height="46" alt="WaltonLabel">
   </header>
 
   <div class="no-print">
@@ -336,6 +336,10 @@
         <label class="circle-toggle" for="railWrap">
           <input type="checkbox" id="railWrap" onchange="window.buildLabels()">
           <span>Rail Wrap</span>
+        </label>
+        <label class="circle-toggle" id="railRepeatField" for="railRepeat" style="display:none">
+          <input type="checkbox" id="railRepeat" onchange="window.buildLabels()">
+          <span>Repeat same label</span>
         </label>
         <small>Centers the number, title, QR code and icon on the front of the rail with blank sides for wrapping.</small>
       </div>
@@ -810,6 +814,9 @@
         if (!sel || !startInp || !countInp || !container) return;
 
         var mode = sel.value;
+        var railWrap = mode !== 'text_only' && document.getElementById('railWrap').checked;
+        document.getElementById('railRepeatField').style.display = railWrap ? 'inline-flex' : 'none';
+        var repeatRailLabel = railWrap && document.getElementById('railRepeat').checked;
         var rawStart = startInp.value != null ? String(startInp.value).trim() : '1';
         var start = parseInt(rawStart, 10);
         if (isNaN(start) || start < 0) start = 0;
@@ -974,7 +981,6 @@
           fontSize = customSize;
         }
 
-        var railWrap = document.getElementById('railWrap').checked;
         var safeTitle = title.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
         var reclaimBadgeSpace = isCustom && iconKey === 'none';
         var railShift = reclaimBadgeSpace ? 140 : 0;
@@ -989,7 +995,7 @@
         var leftSvg = renderIcon(rawIconKey, leftCircle);
 
         for (var i = 0; i < count; i++) {
-          var num = start + i;
+          var num = repeatRailLabel ? start : start + i;
           var hasNumber = !(isCustom && start === 0);
 
           var qrDataText = hasNumber ? (qrPrefix + " " + num + qrSuffix) : qrPrefix;
@@ -1051,6 +1057,6 @@
         .catch(err => console.warn('SW registration failed:', err));
     }
   </script>
-  <script src="updates.js?v=3.1.22" data-version="3.1.22"></script>
+  <script src="updates.js?v=3.1.23" data-version="3.1.23"></script>
 </body>
 </html>
