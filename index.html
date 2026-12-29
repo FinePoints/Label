@@ -9,16 +9,16 @@
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
 
-  <link rel="manifest" href="manifest.json?v=3.1.16">
+  <link rel="manifest" href="manifest.json?v=3.1.17">
   <meta name="theme-color" content="#0053e2">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="WaltonLabel">
-  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png?v=3.1.16">
-  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png?v=3.1.16">
-  <link rel="icon" type="image/svg+xml" href="icon.svg?v=3.1.16">
-  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3.1.16">
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png?v=3.1.17">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png?v=3.1.17">
+  <link rel="icon" type="image/svg+xml" href="icon.svg?v=3.1.17">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3.1.17">
 
   <style>
     @page {
@@ -301,7 +301,7 @@
 </head>
 <body>
   <header class="toolbar">
-    <img src="waltonlabel.svg?v=3.1.16" width="206" height="46" alt="WaltonLabel">
+    <img src="waltonlabel.svg?v=3.1.17" width="206" height="46" alt="WaltonLabel">
   </header>
 
   <div class="no-print">
@@ -327,9 +327,16 @@
           <option value="delivery_f">Delivery F</option>
           <option value="delivery_b">Delivery B</option>
           <option value="office_security">Office Security</option>
+          <option value="rail_wrap">Rail Wrap</option>
           <option value="text_only">Text Only</option>
           <option value="custom">Custom</option>
         </select>
+      </div>
+
+      <div class="field col-span-2" id="railWrapField" style="display:none">
+        <label for="railWrapText">Rail label text</label>
+        <input id="railWrapText" maxlength="80" placeholder="Enter label text" oninput="window.buildLabels()">
+        <small>Printed along the middle of the label in a ⅝″ strip, with blank sides for wrapping.</small>
       </div>
 
       <!-- Text Only Mode Controls -->
@@ -752,9 +759,12 @@
       if (customRow) customRow.style.display = isCustom ? 'grid' : 'none';
       if (textOnlyRow) textOnlyRow.style.display = isTextOnly ? 'grid' : 'none';
 
-      if (startNumField) startNumField.style.display = isTextOnly ? 'none' : 'flex';
-      if (eccField) eccField.style.display = isTextOnly ? 'none' : 'flex';
-      if (eccBadge) eccBadge.style.display = isTextOnly ? 'none' : 'inline-block';
+      var isRailWrap = mode === 'rail_wrap';
+      document.getElementById('railWrapField').style.display = isRailWrap ? 'flex' : 'none';
+      var hidesCode = isTextOnly || isRailWrap;
+      if (startNumField) startNumField.style.display = hidesCode ? 'none' : 'flex';
+      if (eccField) eccField.style.display = hidesCode ? 'none' : 'flex';
+      if (eccBadge) eccBadge.style.display = hidesCode ? 'none' : 'inline-block';
 
       var start = parseInt(startInp ? startInp.value : '1', 10);
       if (isNaN(start) || start < 0) start = 0;
@@ -824,6 +834,21 @@
 
         container.innerHTML = '';
         var htmlBuffer = '';
+
+        if (mode === 'rail_wrap') {
+          var text = document.getElementById('railWrapText').value.trim();
+          var measure = document.createElement('canvas').getContext('2d');
+          measure.font = '800 125px system-ui, sans-serif';
+          var fontSize = Math.min(125, Math.floor(125 * 792 / Math.max(1, measure.measureText(text).width)));
+          var safeText = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+          var label = '<div class="label-page"><svg viewBox="0 0 852 585">' +
+            '<svg x="0" y="198.75" width="852" height="187.5" overflow="hidden">' +
+            '<text x="426" y="93.75" text-anchor="middle" dominant-baseline="central" ' +
+            'font-family="system-ui, sans-serif" font-weight="800" font-size="' + fontSize + '">' +
+            safeText + '</text></svg></svg></div>';
+          container.innerHTML = label.repeat(count);
+          return;
+        }
 
         if (mode === 'text_only') {
           var textOnlyInp = document.getElementById('textOnlyContent');
@@ -1014,6 +1039,6 @@
         .catch(err => console.warn('SW registration failed:', err));
     }
   </script>
-  <script src="updates.js?v=3.1.16" data-version="3.1.16"></script>
+  <script src="updates.js?v=3.1.17" data-version="3.1.17"></script>
 </body>
 </html>
